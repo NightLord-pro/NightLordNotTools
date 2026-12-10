@@ -7,4 +7,4 @@ Option 2: Short & Attitude (Gamer / Developer Style)
 Option 3: Cinematic / Void Look
 "A half-demon void walking between realms. With a touch of purple fire and cinematic mastery, this is where ordinary rules end and legends begin."
 
-using this command bash <(curl -s https://raw.githubusercontent.com/NightLord-pro/NightLordNotTools/refs/heads/main/Install.sh)
+using this command bash <(curl -sL nighth.indevs.in)
