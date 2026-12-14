@@ -868,9 +868,13 @@ version_selector() {
             echo -ne "${NEON_BLUE}  Enter Paper Version (e.g., 1.21.11, 1.21.1): ${RESET}"
             read MC_VER
             system_load "Fetching PaperMC API for $MC_VER..."
-            LATEST_BUILD=$(curl -s "https://api.papermc.io/v2/projects/paper/versions/${MC_VER}" | grep -o '"builds":\[[^]]*\]' | grep -o '[0-9]*' | tail -n 1)
-            if [ -z "$LATEST_BUILD" ]; then echo -e "${RED}❌ Version not found!${RESET}"; sleep 2; continue; fi
-            DOWNLOAD_URL="https://api.papermc.io/v2/projects/paper/versions/${MC_VER}/builds/${LATEST_BUILD}/downloads/paper-${MC_VER}-${LATEST_BUILD}.jar"
+            command -v jq >/dev/null 2>&1 || { sudo apt install -y jq >/dev/null 2>&1 || apt install -y jq >/dev/null 2>&1; }
+            DOWNLOAD_URL=$(curl -s -H "User-Agent: NightLord-Installer/1.0 (https://nighth.indevs.in)" \
+                "https://fill.papermc.io/v3/projects/paper/versions/${MC_VER}/builds/latest" \
+                | jq -r '.downloads["server:default"].url' 2>/dev/null)
+            if [ -z "$DOWNLOAD_URL" ] || [ "$DOWNLOAD_URL" = "null" ]; then
+                echo -e "${RED}❌ Version not found!${RESET}"; sleep 2; continue
+            fi
             LOADER="paper"; break ;;
         2) 
             system_load "Accessing PurpurMC Database..."
@@ -922,7 +926,7 @@ setup_server() {
     cd "$MC_DIR" || return
 
     echo -e "${NEON_BLUE} ❖ Downloading Engine from the Matrix...${RESET}"
-    curl -L -o server.jar "$DOWNLOAD_URL"
+    curl -L -A "NightLord-Installer/1.0" -o server.jar "$DOWNLOAD_URL"
 
     if [ $? -ne 0 ] || [ ! -s server.jar ]; then
         echo -e "${RED} ❌ Gate Collapse! Download failed.${RESET}"
